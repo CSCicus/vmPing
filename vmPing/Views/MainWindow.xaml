@@ -193,31 +193,40 @@
             </MenuItem>
 
             <!-- Menu: Start/Stop All -->
-            <MenuItem x:Name="StartStopMenu">
+            <MenuItem x:Name="StartStopMenu"
+                      Margin="6,5,0,5"
+                      FontWeight="SemiBold"
+                      Foreground="{DynamicResource Theme.Accent}"
+                      Background="{DynamicResource Theme.Item.Selected.Background}">
                 <MenuItem.Header>
                     <AccessText Name="StartStopMenuHeader"
                                 VerticalAlignment="Center"
                                 Text="{Binding Path=(probes:Probe.ActiveCount), Converter={StaticResource ProbeCountToGlobalStartStopText}}"/>
                 </MenuItem.Header>
                 <MenuItem.Icon>
-                    <Image Name="StartStopMenuImage"
-                           VerticalAlignment="Center"
-                           Width="16" Height="16">
-                        <Image.Style>
-                            <Style TargetType="{x:Type Image}">
-                                <Setter Property="Source" Value="{DynamicResource icon.stop-circle}"/>
+                    <Path Name="StartStopMenuImage"
+                          Width="16" Height="16"
+                          Stretch="None"
+                          VerticalAlignment="Center"
+                          HorizontalAlignment="Center"
+                          Fill="{DynamicResource Theme.Accent}">
+                        <Path.Style>
+                            <Style TargetType="{x:Type Path}">
+                                <!-- Stop: a rounded square. Play: a triangle. -->
+                                <Setter Property="Data" Value="M4,3 H12 Q13,3 13,4 V12 Q13,13 12,13 H4 Q3,13 3,12 V4 Q3,3 4,3 Z"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Path=(probes:Probe.ActiveCount)}" Value="0">
-                                        <Setter Property="Source" Value="{DynamicResource icon.play}"/>
+                                        <Setter Property="Data" Value="M4,2.5 L13.5,8 L4,13.5 Z"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </Image.Style>
-                    </Image>
+                        </Path.Style>
+                    </Path>
                 </MenuItem.Icon>
             </MenuItem>
 
             <!-- Menu: Main menu dropdown -->
+            <!-- (Docked right first, so it stays in the corner. The theme toggle below sits to its left.) -->
             <MenuItem Width="40"
                       DockPanel.Dock="Right"
                       Template="{StaticResource TopLevelHeaderNoPaddingTemplate}">
@@ -313,6 +322,23 @@
                     </MenuItem.Icon>
                 </MenuItem>
             </MenuItem>
+
+            <!-- Theme toggle: switches between the light and dark theme -->
+            <MenuItem x:Name="ThemeToggleMenu"
+                      Width="40"
+                      DockPanel.Dock="Right"
+                      Template="{StaticResource TopLevelHeaderNoPaddingTemplate}"
+                      ToolTip="Switch between light and dark theme"
+                      Click="ThemeToggle_Click">
+                <MenuItem.Icon>
+                    <Path Width="16" Height="16" Stretch="None"
+                          VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Data="M13.5,9.5 A5.5,5.5 0 0 1 6.5,2.5 A5.5,5.5 0 1 0 13.5,9.5 Z"
+                          Stroke="{DynamicResource Theme.Icon}"
+                          StrokeThickness="1.5"
+                          StrokeLineJoin="Round"/>
+                </MenuItem.Icon>
+            </MenuItem>
         </Menu>
 
         <!-- Summary bar: how many hosts are online, slow or offline, and the ping settings.
@@ -402,6 +428,11 @@
                                         <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
                                         <Setter Property="BorderBrush" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
                                     </DataTrigger>
+                                    <!-- No host yet: an open card with a dashed outline (drawn below) -->
+                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="BorderBrush" Value="Transparent"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsComment}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource Theme.Probe.Comment.Background}"/>
                                     </DataTrigger>
@@ -413,6 +444,25 @@
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
+
+                            <!-- Dashed outline of a card with no host yet -->
+                            <Rectangle Grid.RowSpan="2"
+                                       RadiusX="9" RadiusY="9"
+                                       Stroke="{DynamicResource Theme.Control.Border}"
+                                       StrokeThickness="1.5"
+                                       StrokeDashArray="4 3"
+                                       IsHitTestVisible="False">
+                                <Rectangle.Style>
+                                    <Style TargetType="{x:Type Rectangle}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Rectangle.Style>
+                            </Rectangle>
 
                             <!-- Ping output section -->
                             <DockPanel AllowDrop="True"
@@ -707,6 +757,9 @@
                                                     <DataTrigger Binding="{Binding IsComment}" Value="True">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
                                                     </DataTrigger>
+                                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                                        <Setter Property="Visibility" Value="Hidden"/>
+                                                    </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </c:ProbeOutputBox.Style>
@@ -745,6 +798,50 @@
                                                    VerticalAlignment="Center"
                                                    Margin="8"/>
                                     </Border>
+
+                                    <!-- No host yet: an invitation to add one in the box below -->
+                                    <StackPanel HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Margin="8"
+                                                IsHitTestVisible="False">
+                                        <StackPanel.Style>
+                                            <Style TargetType="{x:Type StackPanel}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <Border Width="40" Height="40"
+                                                CornerRadius="20"
+                                                Background="{DynamicResource Theme.Control.Hover.Background}"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,0,0,10">
+                                            <Path Data="M8,3 V13 M3,8 H13"
+                                                  Width="16" Height="16"
+                                                  Stroke="{DynamicResource Theme.Text.Secondary}"
+                                                  StrokeThickness="1.6"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Text="Add a host"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource Theme.Text}"/>
+                                        <TextBlock Text="Type a hostname, IP address or host:port below"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="12"
+                                                   TextWrapping="Wrap"
+                                                   TextAlignment="Center"
+                                                   HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource Theme.Text.Secondary}"/>
+                                    </StackPanel>
                                 </Grid>
                             </DockPanel>
 

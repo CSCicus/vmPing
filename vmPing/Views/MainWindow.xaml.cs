@@ -118,6 +118,14 @@ namespace vmPing.Views
                 " \u00b7 timeout " + FormatMilliseconds(ApplicationOptions.PingTimeout);
         }
 
+        // The theme button in the menu bar: switches to dark if the light theme shows, else to light.
+        private void ThemeToggle_Click(object sender, RoutedEventArgs e)
+        {
+            ThemeMode mode = ThemeManager.IsDark ? ThemeMode.Light : ThemeMode.Dark;
+            ApplicationOptions.Theme = mode;
+            ThemeManager.SetMode(mode);
+        }
+
         private static string FormatMilliseconds(int milliseconds)
         {
             if (milliseconds < 1000)
