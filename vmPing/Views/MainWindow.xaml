@@ -61,7 +61,7 @@
             </Setter>
         </Style>
 
-        <!-- The main action in the toolbar (Start/Stop all): a filled accent button with its shortcut -->
+        <!-- The main action in the toolbar (Start/Stop all): a filled accent button. Its header names the shortcut. -->
         <ControlTemplate x:Key="PrimaryMenuItemTemplate" TargetType="{x:Type MenuItem}">
             <Border x:Name="root"
                     CornerRadius="6"
@@ -70,12 +70,9 @@
                     SnapsToDevicePixels="True">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ContentPresenter ContentSource="Icon" Width="16" Height="16" VerticalAlignment="Center"/>
-                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" Margin="8,0" VerticalAlignment="Center"
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" Margin="8,0,2,0" VerticalAlignment="Center"
                                       TextElement.Foreground="{DynamicResource Theme.Button.Default.Foreground}"
                                       TextElement.FontWeight="SemiBold"/>
-                    <Border CornerRadius="4" Padding="6,1" Background="#2EFFFFFF" VerticalAlignment="Center">
-                        <TextBlock Text="F5" FontSize="11" Foreground="{DynamicResource Theme.Button.Default.Foreground}"/>
-                    </Border>
                 </StackPanel>
             </Border>
             <ControlTemplate.Triggers>
@@ -913,10 +910,11 @@
                                                    Margin="8"/>
                                     </Border>
 
-                                    <!-- A new card: an invitation to add a host. The hostname box moves up under it. -->
+                                    <!-- A new card: an invitation to add a host, above the hostname box.
+                                         In a small card the icon goes first, then the words. -->
                                     <StackPanel HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                Margin="8,0,8,56"
+                                                Margin="8,0,8,10"
                                                 IsHitTestVisible="False">
                                         <StackPanel.Style>
                                             <Style TargetType="{x:Type StackPanel}">
@@ -936,6 +934,7 @@
                                         </StackPanel.Style>
                                         <Border Width="40" Height="40"
                                                 CornerRadius="20"
+                                                Visibility="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType={x:Type Grid}}, Converter={StaticResource SizeAtLeastToVisibilityConverter}, ConverterParameter=120}"
                                                 Background="{DynamicResource Theme.Control.Hover.Background}"
                                                 HorizontalAlignment="Center"
                                                 Margin="0,0,0,10">
@@ -949,12 +948,14 @@
                                                   VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock Text="Add a host"
+                                                   Visibility="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType={x:Type Grid}}, Converter={StaticResource SizeAtLeastToVisibilityConverter}, ConverterParameter=44}"
                                                    FontFamily="Segoe UI"
                                                    FontSize="15"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource Theme.Text}"/>
                                         <TextBlock Text="Hostname, IP address or host:port"
+                                                   Visibility="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType={x:Type Grid}}, Converter={StaticResource SizeAtLeastToVisibilityConverter}, ConverterParameter=60}"
                                                    FontFamily="Segoe UI"
                                                    FontSize="12"
                                                    TextWrapping="Wrap"
@@ -967,7 +968,7 @@
 
                             <!-- Hostname and ping button section -->
                                 <!-- Hidden for comments, except while editing. Opacity keeps it clickable and focusable.
-                                     On a new card it sits in the middle, under the invitation. -->
+                                     On a new card it is a rounded box with the Ping button beside it, under the invitation. -->
                             <Grid>
                                 <Grid.Style>
                                     <Style TargetType="{x:Type Grid}">
@@ -980,9 +981,7 @@
                                             <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
                                             <Condition Binding="{Binding IsComment}" Value="False"/>
                                         </MultiDataTrigger.Conditions>
-                                                <Setter Property="Grid.Row" Value="0"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="Margin" Value="20,84,20,0"/>
+                                                <Setter Property="Margin" Value="16,0,16,14"/>
                                             </MultiDataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
@@ -1050,31 +1049,6 @@
                                        Margin="2,0,4,0"
                                        Cursor="Hand"
                                        MouseLeftButtonUp="ProbeTypeLabel_MouseLeftButtonUp"/>
-
-                                <!-- Hint in the empty hostname box of a new card -->
-                                <TextBlock Grid.Column="2"
-                                           Text="e.g. 192.168.1.20"
-                                           FontSize="13"
-                                           Margin="2,0,0,0"
-                                           VerticalAlignment="Center"
-                                           IsHitTestVisible="False"
-                                           Foreground="{DynamicResource Theme.Text.Secondary}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="{x:Type TextBlock}">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers>
-                                                <MultiDataTrigger>
-                                                    <MultiDataTrigger.Conditions>
-                                                        <Condition Binding="{Binding IsActive}" Value="False"/>
-                                                        <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
-                                                        <Condition Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False"/>
-                                                    </MultiDataTrigger.Conditions>
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </MultiDataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
 
                                 <!-- Hostname textbox -->
                                 <TextBox Name="Hostname"

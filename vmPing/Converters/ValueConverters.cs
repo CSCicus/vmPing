@@ -267,6 +267,28 @@ namespace vmPing.Converters
         }
     }
 
+    // Visible when a size (such as ActualHeight) is at least the number given as the parameter.
+    // Used to drop parts of a layout that don't fit in a small card.
+    public class SizeAtLeastToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            double minimum = 0;
+            if (parameter != null)
+            {
+                double.TryParse(parameter.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, out minimum);
+            }
+            return (value is double size && size >= minimum)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return Binding.DoNothing;
+        }
+    }
+
     public class ProbeStatusToGlyphConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
