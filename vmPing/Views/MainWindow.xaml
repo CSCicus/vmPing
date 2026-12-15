@@ -527,12 +527,11 @@
                                     </StackPanel>
                                 </Grid>
 
-                                <!-- Ping statistics -->
-                                <DockPanel DockPanel.Dock="Bottom"
-                                           Background="{DynamicResource Theme.Probe.StatusBar.Background}">
-                                    <DockPanel.Style>
-                                        <Style TargetType="{x:Type DockPanel}">
-                                            <!-- Statistics are show only if: ProbeType = Ping and Statistics.Sent != 0 -->
+                                <!-- Latency and statistics: the last round-trip time large, loss and average beside it -->
+                                <Grid DockPanel.Dock="Top" Margin="12,0,12,6">
+                                    <Grid.Style>
+                                        <Style TargetType="{x:Type Grid}">
+                                            <!-- Shown only if: ProbeType = Ping and Statistics.Sent != 0 -->
                                             <Setter Property="Visibility" Value="Collapsed"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
@@ -546,61 +545,61 @@
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </DockPanel.Style>
-                                    <DockPanel.Resources>
-                                        <Style TargetType="{x:Type TextBlock}">
-                                            <Setter Property="FontFamily" Value="Segoe UI"/>
-                                            <Setter Property="FontSize" Value="12"/>
-                                            <Setter Property="FontWeight" Value="Bold"/>
-                                            <Setter Property="Foreground" Value="{DynamicResource Theme.Text.Secondary}"/>
-                                            <!-- Numbers flash when they change -->
-                                            <Style.Triggers>
-                                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                                    <BeginStoryboard>
-                                                        <Storyboard>
-                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                             AutoReverse="True"
-                                                                             From="1.0" To="0.75" Duration="0:0:0.3"/>
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </EventTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </DockPanel.Resources>
-                                    <!-- Full line when it fits, else just the sent and received counts -->
-                                    <c:FirstFitPanel Margin="6,2,6,3">
-                                        <!-- Full: the gaps between the counts shrink from 16 to 6 before switching -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="100*" MinWidth="6" MaxWidth="16"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="100*" MinWidth="6" MaxWidth="16"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                                <TextBlock Text="Sent: " Opacity="0.8"/>
-                                                <TextBlock Text="{Binding Statistics.Sent, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                                <TextBlock Text="Received: " Opacity="0.8"/>
-                                                <TextBlock Text="{Binding Statistics.Received, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="4" Orientation="Horizontal">
-                                                <TextBlock Text="Lost: " Opacity="0.8"/>
-                                                <TextBlock Text="{Binding Statistics.Lost, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                                            </StackPanel>
-                                        </Grid>
-                                        <!-- Compact: arrows for sent and received, no lost count -->
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#x2191;" Opacity="0.8" Margin="0,0,2,0"/>
-                                            <TextBlock Text="{Binding Statistics.Sent, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                                            <TextBlock Text="&#x2193;" Opacity="0.8" Margin="8,0,2,0"/>
-                                            <TextBlock Text="{Binding Statistics.Received, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                                        </StackPanel>
-                                    </c:FirstFitPanel>
-                                </DockPanel>
+                                    </Grid.Style>
+                                    <Grid.ToolTip>
+                                        <TextBlock>
+                                            <Run Text="Sent: "/><Run Text="{Binding Statistics.Sent, Mode=OneWay}"/>
+                                            <Run Text="   Received: "/><Run Text="{Binding Statistics.Received, Mode=OneWay}"/>
+                                            <Run Text="   Lost: "/><Run Text="{Binding Statistics.Lost, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </Grid.ToolTip>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                        <TextBlock Text="{Binding Statistics.LatencyText, Mode=OneWay}"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="30"
+                                                   FontWeight="Bold"
+                                                   VerticalAlignment="Bottom"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="{x:Type TextBlock}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="Down">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="LatencyHigh">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Theme.Status.LatencyHigh.Foreground}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Statistics.LatencyUnit, Mode=OneWay}"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="13"
+                                                   Margin="4,0,0,6"
+                                                   VerticalAlignment="Bottom"
+                                                   Foreground="{DynamicResource Theme.Text.Secondary}"/>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,4">
+                                        <StackPanel.Resources>
+                                            <Style TargetType="{x:Type TextBlock}">
+                                                <Setter Property="FontFamily" Value="Segoe UI"/>
+                                                <Setter Property="FontSize" Value="12"/>
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource Theme.Text.Secondary}"/>
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <TextBlock Text="{Binding Statistics.LossText, Mode=OneWay}"/>
+                                        <TextBlock Text="{Binding Statistics.AverageText, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </Grid>
 
                                 <!-- Traceroute and DNS status -->
                                 <Border DockPanel.Dock="Bottom"
@@ -634,7 +633,7 @@
                                     <!-- Ping history -->
                                     <c:ProbeOutputBox x:Name="History"
                                                       Probe="{Binding}"
-                                                      Foreground="{DynamicResource Theme.Text}"
+                                                      Foreground="{DynamicResource Theme.Text.Secondary}"
                                                       FontSize="{Binding Type, Converter={StaticResource ProbeTypeToFontSizeConverter}}">
                                         <!-- Hidden for comments. The output is kept, for if the line becomes a host again. -->
                                         <c:ProbeOutputBox.Style>
