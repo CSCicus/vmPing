@@ -56,6 +56,9 @@
     <SolidColorBrush x:Key="Theme.Probe.Border" Color="#262a33"/>
     <SolidColorBrush x:Key="Theme.Probe.Divider" Color="#111111"/>
 
+    <!-- Probe card of a host that is down: a light tint, so the Offline pill stands out on it -->
+    <SolidColorBrush x:Key="Theme.Probe.Down.Background" Color="#1e1214"/>
+
     <!-- Probe title bar: the band shown on hover, and the grip and button icons -->
     <SolidColorBrush x:Key="Theme.Probe.TitleBar.Background" Color="#73000000"/>
     <SolidColorBrush x:Key="Theme.Probe.TitleBar.Icon" Color="#ffffff"/>

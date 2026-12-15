@@ -76,6 +76,9 @@ namespace vmPing.Views
             _summaryTimer.Start();
             _probes.CollectionChanged += (s, e) => RefreshSummary();
             RefreshSummary();
+
+            // The filter box only shows when the window is wide enough for it beside the buttons.
+            SizeChanged += (s, e) => FilterBox.Visibility = ActualWidth < 900 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private DispatcherTimer _summaryTimer;
@@ -116,6 +119,29 @@ namespace vmPing.Views
                 (isRunning ? "Running" : "Stopped") +
                 " \u00b7 interval " + FormatMilliseconds(ApplicationOptions.PingInterval) +
                 " \u00b7 timeout " + FormatMilliseconds(ApplicationOptions.PingTimeout);
+        }
+
+        // Shows only the probes whose hostname or alias holds the filter text. New, empty cards always show.
+        private void FilterText_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            string text = FilterText.Text.Trim();
+            System.ComponentModel.ICollectionView view = System.Windows.Data.CollectionViewSource.GetDefaultView(_probes);
+            if (text.Length == 0)
+            {
+                view.Filter = null;
+            }
+            else
+            {
+                view.Filter = item =>
+                {
+                    Probe probe = item as Probe;
+                    return probe == null
+                        || string.IsNullOrEmpty(probe.HostLine)
+                        || probe.HostLine.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0
+                        || (probe.Alias ?? string.Empty).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0;
+                };
+            }
+            RefreshColumnCount();
         }
 
         // The theme button in the menu bar: switches to dark if the light theme shows, else to light.
@@ -250,11 +276,13 @@ namespace vmPing.Views
 
         private void RefreshColumnCount()
         {
-            // Update ColumnCount.Tag to be whichever is lower: ColumnCount.Value or _probes.Count.
+            // Update ColumnCount.Tag to be whichever is lower: ColumnCount.Value or the number of probes shown.
             // The actual number of grid columns is bound to the tag value.
-            ColumnCount.Tag = ColumnCount.Value > _probes.Count
-                ? _probes.Count
-                : (int)ColumnCount.Value;
+            System.ComponentModel.ICollectionView view = System.Windows.Data.CollectionViewSource.GetDefaultView(_probes);
+            int shown = view.Filter == null ? _probes.Count : view.Cast<object>().Count();
+            ColumnCount.Tag = Math.Max(1, ColumnCount.Value > shown
+                ? shown
+                : (int)ColumnCount.Value);
         }
 
         private void InitializeCommandBindings()
@@ -341,9 +369,12 @@ namespace vmPing.Views
 
                 if (_probes.IndexOf(probe) < _probes.Count - 1)
                 {
-                    ContentPresenter cp = ProbeItemsControl.ItemContainerGenerator.ContainerFromIndex(_probes.IndexOf(probe) + 1) as ContentPresenter;
-                    TextBox tb = (TextBox)cp.ContentTemplate.FindName("Hostname", cp);
-                    tb?.Focus();
+                    // By item rather than index: with a filter on, the next probe may be hidden.
+                    if (ProbeItemsControl.ItemContainerGenerator.ContainerFromItem(_probes[_probes.IndexOf(probe) + 1]) is ContentPresenter cp)
+                    {
+                        TextBox tb = (TextBox)cp.ContentTemplate.FindName("Hostname", cp);
+                        tb?.Focus();
+                    }
                 }
             }
         }

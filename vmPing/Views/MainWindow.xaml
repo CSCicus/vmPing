@@ -33,6 +33,61 @@
         <CornerRadius x:Key="Probe.TopCornerRadius">9,9,0,0</CornerRadius>
         <CornerRadius x:Key="Probe.BottomCornerRadius">0,0,9,9</CornerRadius>
 
+        <!-- Toolbar buttons: menu items drawn as outlined buttons -->
+        <Style x:Key="ToolbarButton" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource MenuItemStyle}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource Theme.Control.Hover.Background}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Panel.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Toolbar icon button on the right side -->
+        <Style x:Key="ToolbarIconButton" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Margin" Value="8,0,0,0"/>
+        </Style>
+
+        <!-- Thin upright line between toolbar groups -->
+        <Style x:Key="ToolbarSeparator" TargetType="{x:Type Separator}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Separator}">
+                        <Border Width="1" Height="22" Margin="2,0,10,0" VerticalAlignment="Center"
+                                Background="{DynamicResource Theme.Panel.Border}"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- The main action in the toolbar (Start/Stop all): a filled accent button with its shortcut -->
+        <ControlTemplate x:Key="PrimaryMenuItemTemplate" TargetType="{x:Type MenuItem}">
+            <Border x:Name="root"
+                    CornerRadius="6"
+                    Padding="12,0"
+                    Background="{DynamicResource Theme.Button.Default.Background}"
+                    SnapsToDevicePixels="True">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <ContentPresenter ContentSource="Icon" Width="16" Height="16" VerticalAlignment="Center"/>
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" Margin="8,0" VerticalAlignment="Center"
+                                      TextElement.Foreground="{DynamicResource Theme.Button.Default.Foreground}"
+                                      TextElement.FontWeight="SemiBold"/>
+                    <Border CornerRadius="4" Padding="6,1" Background="#2EFFFFFF" VerticalAlignment="Center">
+                        <TextBlock Text="F5" FontSize="11" Foreground="{DynamicResource Theme.Button.Default.Foreground}"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter TargetName="root" Property="Background" Value="{DynamicResource Theme.Button.Default.Hover.Background}"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="root" Property="Background" Value="{DynamicResource Theme.Button.Default.Pressed.Background}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
         <!-- Probe title bar buttons. The button's content is the icon. -->
         <Style x:Key="ProbeTitleButtonStyle" TargetType="{x:Type Button}">
             <Setter Property="Padding" Value="6,3"/>
@@ -137,9 +192,11 @@
 
     <!-- Root DockPanel -->
     <DockPanel>
-        <!-- Menu bar -->
-        <Menu DockPanel.Dock="Top"
-              FontStretch="Normal">
+        <!-- Menu bar, with the host filter laid over its right side -->
+        <Grid DockPanel.Dock="Top" Background="{DynamicResource Theme.Panel.Background}">
+        <Menu FontStretch="Normal"
+              Padding="10,8"
+              Background="{DynamicResource Theme.Panel.Background}">
             <Menu.Resources>
                 <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource MenuItemStyle}"/>
             </Menu.Resources>
@@ -150,22 +207,29 @@
             </Menu.ItemsPanel>
             
             <!-- Menu: Add Probe -->
-            <MenuItem x:Name="AddProbeMenu">
+            <MenuItem x:Name="AddProbeMenu" Style="{StaticResource ToolbarButton}">
                 <MenuItem.Header>
                     <AccessText Text="{x:Static resource:Strings.Toolbar_Add}" VerticalAlignment="Center"/>
                 </MenuItem.Header>
                 <MenuItem.Icon>
-                    <Image Source="{DynamicResource icon.add}" VerticalAlignment="Center" Width="16" Height="16"/>
+                    <Path Width="16" Height="16" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Data="M8,3 V13 M3,8 H13"
+                          Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </MenuItem.Icon>
             </MenuItem>
 
             <!-- Menu: Columns -->
-            <MenuItem>
+            <MenuItem Style="{StaticResource ToolbarButton}">
                 <MenuItem.Header>
-                    <AccessText Text="{x:Static resource:Strings.Toolbar_Columns}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal">
+                        <AccessText Text="{x:Static resource:Strings.Toolbar_Columns}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ElementName=ColumnCount, Path=Value, StringFormat=': {0}'}" VerticalAlignment="Center"/>
+                    </StackPanel>
                 </MenuItem.Header>
                 <MenuItem.Icon>
-                    <Image Source="{DynamicResource icon.columns-grid}" VerticalAlignment="Center" Width="16" Height="16"/>
+                    <Path Width="16" Height="16" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Data="M3,2.5 H6 Q6.5,2.5 6.5,3 V6 Q6.5,6.5 6,6.5 H3 Q2.5,6.5 2.5,6 V3 Q2.5,2.5 3,2.5 Z M10,2.5 H13 Q13.5,2.5 13.5,3 V6 Q13.5,6.5 13,6.5 H10 Q9.5,6.5 9.5,6 V3 Q9.5,2.5 10,2.5 Z M3,9.5 H6 Q6.5,9.5 6.5,10 V13 Q6.5,13.5 6,13.5 H3 Q2.5,13.5 2.5,13 V10 Q2.5,9.5 3,9.5 Z M10,9.5 H13 Q13.5,9.5 13.5,10 V13 Q13.5,13.5 13,13.5 H10 Q9.5,13.5 9.5,13 V10 Q9.5,9.5 10,9.5 Z"
+                          Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.3" StrokeLineJoin="Round"/>
                 </MenuItem.Icon>
                 <!-- Columns slider -->
                 <StackPanel Orientation="Horizontal">
@@ -192,12 +256,32 @@
                 </StackPanel>
             </MenuItem>
 
+            <!-- Menu: Favorites -->
+            <MenuItem Header="{x:Static resource:Strings.Menu_FavoriteSets}" x:Name="FavoritesMenu" Style="{StaticResource ToolbarButton}">
+                <MenuItem.Icon>
+                    <Path Width="16" Height="16" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Data="M8,2 L9.8,5.7 L13.8,6.3 L10.9,9.1 L11.6,13.1 L8,11.2 L4.4,13.1 L5.1,9.1 L2.2,6.3 L6.2,5.7 Z"
+                          Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                </MenuItem.Icon>
+                <MenuItem Header="{x:Static resource:Strings.Menu_SaveToFavorites}" Click="CreateFavorite_Click">
+                    <MenuItem.Icon>
+                        <Image Source="{DynamicResource icon.new-favorite}" VerticalAlignment="Center" Width="16" Height="16"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{x:Static resource:Strings.Menu_ManageFavorites}" Click="ManageFavorites_Click">
+                    <MenuItem.Icon>
+                        <Image Source="{DynamicResource icon.favorite}" VerticalAlignment="Center" Width="16" Height="16"/>
+                    </MenuItem.Icon>
+                </MenuItem>
+                <Separator/>
+            </MenuItem>
+            <Separator Style="{StaticResource ToolbarSeparator}"/>
+
             <!-- Menu: Start/Stop All -->
             <MenuItem x:Name="StartStopMenu"
-                      Margin="6,5,0,5"
-                      FontWeight="SemiBold"
-                      Foreground="{DynamicResource Theme.Accent}"
-                      Background="{DynamicResource Theme.Item.Selected.Background}">
+                      Height="34"
+                      VerticalAlignment="Center"
+                      Template="{StaticResource PrimaryMenuItemTemplate}">
                 <MenuItem.Header>
                     <AccessText Name="StartStopMenuHeader"
                                 VerticalAlignment="Center"
@@ -209,7 +293,7 @@
                           Stretch="None"
                           VerticalAlignment="Center"
                           HorizontalAlignment="Center"
-                          Fill="{DynamicResource Theme.Accent}">
+                          Fill="{DynamicResource Theme.Button.Default.Foreground}">
                         <Path.Style>
                             <Style TargetType="{x:Type Path}">
                                 <!-- Stop: a rounded square. Play: a triangle. -->
@@ -227,11 +311,13 @@
 
             <!-- Menu: Main menu dropdown -->
             <!-- (Docked right first, so it stays in the corner. The theme toggle below sits to its left.) -->
-            <MenuItem Width="40"
-                      DockPanel.Dock="Right"
+            <MenuItem DockPanel.Dock="Right"
+                      Style="{StaticResource ToolbarIconButton}"
                       Template="{StaticResource TopLevelHeaderNoPaddingTemplate}">
                 <MenuItem.Icon>
-                    <Image Source="{DynamicResource icon.chevron-circle-down}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="16" Height="16"/>
+                    <Path Width="16" Height="16" Stretch="None" VerticalAlignment="Center" HorizontalAlignment="Center"
+                          Data="M2,4 H9 M12,4 H14 M2,12 H4 M7,12 H14 M12,4 A1.5,1.5 0 1 1 9,4 A1.5,1.5 0 1 1 12,4 M7,12 A1.5,1.5 0 1 1 4,12 A1.5,1.5 0 1 1 7,12"
+                          Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                 </MenuItem.Icon>
 
                 <!-- Menu: Options -->
@@ -256,20 +342,6 @@
                     </MenuItem.Icon>
                 </MenuItem>
                 <Separator/>
-                <!-- Menu: Favorites -->
-                <MenuItem Header="{x:Static resource:Strings.Menu_FavoriteSets}" x:Name="FavoritesMenu">
-                    <MenuItem Header="{x:Static resource:Strings.Menu_SaveToFavorites}" Click="CreateFavorite_Click">
-                        <MenuItem.Icon>
-                            <Image Source="{DynamicResource icon.new-favorite}" VerticalAlignment="Center" Width="16" Height="16"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
-                    <MenuItem Header="{x:Static resource:Strings.Menu_ManageFavorites}" Click="ManageFavorites_Click">
-                        <MenuItem.Icon>
-                            <Image Source="{DynamicResource icon.favorite}" VerticalAlignment="Center" Width="16" Height="16"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
-                    <Separator/>
-                </MenuItem>
                 <!-- Menu: Aliases-->
                 <MenuItem Header="{x:Static resource:Strings.Menu_Aliases}" x:Name="AliasesMenu">
                     <MenuItem Header="{x:Static resource:Strings.Menu_ManageAliases}" Click="ManageAliases_Click">
@@ -325,7 +397,7 @@
 
             <!-- Theme toggle: switches between the light and dark theme -->
             <MenuItem x:Name="ThemeToggleMenu"
-                      Width="40"
+                      Style="{StaticResource ToolbarIconButton}"
                       DockPanel.Dock="Right"
                       Template="{StaticResource TopLevelHeaderNoPaddingTemplate}"
                       ToolTip="Switch between light and dark theme"
@@ -340,6 +412,53 @@
                 </MenuItem.Icon>
             </MenuItem>
         </Menu>
+
+        <!-- Host filter. Kept outside the menu, so typing in it doesn't trigger menu shortcuts.
+             The right margin leaves room for the two buttons on the menu's right side. -->
+        <Border x:Name="FilterBox"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Width="200"
+                Height="34"
+                Margin="0,0,106,0"
+                Padding="10,0"
+                CornerRadius="6"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource Theme.Panel.Border}"
+                Background="{DynamicResource Theme.Control.Background}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Path Width="16" Height="16" Stretch="None" VerticalAlignment="Center"
+                      Data="M7,2.5 A4.5,4.5 0 1 1 7,11.5 A4.5,4.5 0 1 1 7,2.5 M10.5,10.5 L14,14"
+                      Stroke="{DynamicResource Theme.Text.Secondary}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <TextBlock Grid.Column="1" Text="Filter hosts" Margin="8,0,0,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Theme.Text.Secondary}" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ElementName=FilterText, Path=Text, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBox x:Name="FilterText"
+                         Grid.Column="1"
+                         Margin="6,0,0,0"
+                         VerticalAlignment="Center"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Foreground="{DynamicResource Theme.Text}"
+                         CaretBrush="{DynamicResource Theme.Text}"
+                         TextChanged="FilterText_TextChanged"/>
+            </Grid>
+        </Border>
+        </Grid>
 
         <!-- Summary bar: how many hosts are online, slow or offline, and the ping settings.
              RefreshSummary fills it in. -->
@@ -425,14 +544,20 @@
                                 <Setter Property="BorderBrush" Value="{DynamicResource Probe.BorderBrush}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Status}" Value="Down">
-                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Probe.Down.Background}"/>
                                         <Setter Property="BorderBrush" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
                                     </DataTrigger>
-                                    <!-- No host yet: an open card with a dashed outline (drawn below) -->
-                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                    <!-- A new card that hasn't pinged yet: open, with a dashed outline (drawn below) -->
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="BorderBrush" Value="Transparent"/>
-                                    </DataTrigger>
+                                    </MultiDataTrigger>
                                     <DataTrigger Binding="{Binding IsComment}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource Theme.Probe.Comment.Background}"/>
                                     </DataTrigger>
@@ -445,24 +570,6 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Dashed outline of a card with no host yet -->
-                            <Rectangle Grid.RowSpan="2"
-                                       RadiusX="9" RadiusY="9"
-                                       Stroke="{DynamicResource Theme.Control.Border}"
-                                       StrokeThickness="1.5"
-                                       StrokeDashArray="4 3"
-                                       IsHitTestVisible="False">
-                                <Rectangle.Style>
-                                    <Style TargetType="{x:Type Rectangle}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Rectangle.Style>
-                            </Rectangle>
 
                             <!-- Ping output section -->
                             <DockPanel AllowDrop="True"
@@ -615,7 +722,7 @@
                                 </Grid>
 
                                 <!-- Latency and statistics: the last round-trip time large, loss and average beside it -->
-                                <Grid DockPanel.Dock="Top" Margin="12,0,12,6">
+                                <Grid DockPanel.Dock="Top" Margin="12,0,12,2">
                                     <Grid.Style>
                                         <Style TargetType="{x:Type Grid}">
                                             <!-- Shown only if: ProbeType = Ping and Statistics.Sent != 0 -->
@@ -648,7 +755,7 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
                                         <TextBlock Text="{Binding Statistics.LatencyText, Mode=OneWay}"
                                                    FontFamily="Segoe UI"
-                                                   FontSize="30"
+                                                   FontSize="26"
                                                    FontWeight="Bold"
                                                    VerticalAlignment="Bottom"
                                                    TextTrimming="CharacterEllipsis">
@@ -669,7 +776,7 @@
                                         <TextBlock Text="{Binding Statistics.LatencyUnit, Mode=OneWay}"
                                                    FontFamily="Segoe UI"
                                                    FontSize="13"
-                                                   Margin="4,0,0,6"
+                                                   Margin="4,0,0,5"
                                                    VerticalAlignment="Bottom"
                                                    Foreground="{DynamicResource Theme.Text.Secondary}"/>
                                     </StackPanel>
@@ -687,34 +794,6 @@
                                         <TextBlock Text="{Binding Statistics.AverageText, Mode=OneWay}"/>
                                     </StackPanel>
                                 </Grid>
-
-                                <!-- Latency graph: the last 30 pings, with a tick for each lost one -->
-                                <c:Sparkline DockPanel.Dock="Top"
-                                             Height="40"
-                                             Margin="12,0,12,8"
-                                             Statistics="{Binding Statistics}"
-                                             LossBrush="{DynamicResource Theme.Status.Down.Foreground}">
-                                    <c:Sparkline.Style>
-                                        <Style TargetType="{x:Type c:Sparkline}">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Setter Property="Stroke" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding IsComment}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                                <DataTrigger Binding="{Binding Status}" Value="Down">
-                                                    <Setter Property="Stroke" Value="{DynamicResource Theme.Text.Disabled}"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </c:Sparkline.Style>
-                                </c:Sparkline>
 
                                 <!-- Traceroute and DNS status -->
                                 <Border DockPanel.Dock="Bottom"
@@ -745,6 +824,35 @@
 
                                 <!-- Output, or a comment in its place -->
                                 <Grid>
+                                    <!-- Latency graph: the last 30 pings, with a tick for each lost one. It lies behind the
+                                             ping output, faded, so the output gets the full height and stays readable. -->
+                                    <c:Sparkline Margin="12,6,22,4"
+                                                 Opacity="0.45"
+                                                 IsHitTestVisible="False"
+                                                 Statistics="{Binding Statistics}"
+                                                 LossBrush="{DynamicResource Theme.Status.Down.Foreground}">
+                                        <c:Sparkline.Style>
+                                            <Style TargetType="{x:Type c:Sparkline}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Setter Property="Stroke" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsComment}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Down">
+                                                        <Setter Property="Stroke" Value="{DynamicResource Theme.Text.Disabled}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </c:Sparkline.Style>
+                                    </c:Sparkline>
+
                                     <!-- Ping history -->
                                     <c:ProbeOutputBox x:Name="History"
                                                       Probe="{Binding}"
@@ -757,9 +865,15 @@
                                                     <DataTrigger Binding="{Binding IsComment}" Value="True">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
                                                     </DataTrigger>
-                                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
                                                         <Setter Property="Visibility" Value="Hidden"/>
-                                                    </DataTrigger>
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </c:ProbeOutputBox.Style>
@@ -799,18 +913,24 @@
                                                    Margin="8"/>
                                     </Border>
 
-                                    <!-- No host yet: an invitation to add one in the box below -->
+                                    <!-- A new card: an invitation to add a host. The hostname box moves up under it. -->
                                     <StackPanel HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
-                                                Margin="8"
+                                                Margin="8,0,8,56"
                                                 IsHitTestVisible="False">
                                         <StackPanel.Style>
                                             <Style TargetType="{x:Type StackPanel}">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False">
+                                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
                                                         <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
+                                                    </MultiDataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </StackPanel.Style>
@@ -834,7 +954,7 @@
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Center"
                                                    Foreground="{DynamicResource Theme.Text}"/>
-                                        <TextBlock Text="Type a hostname, IP address or host:port below"
+                                        <TextBlock Text="Hostname, IP address or host:port"
                                                    FontFamily="Segoe UI"
                                                    FontSize="12"
                                                    TextWrapping="Wrap"
@@ -846,11 +966,24 @@
                             </DockPanel>
 
                             <!-- Hostname and ping button section -->
-                            <Grid Grid.Row="1">
-                                <!-- Hidden for comments, except while editing. Opacity keeps it clickable and focusable. -->
+                                <!-- Hidden for comments, except while editing. Opacity keeps it clickable and focusable.
+                                     On a new card it sits in the middle, under the invitation. -->
+                            <Grid>
                                 <Grid.Style>
                                     <Style TargetType="{x:Type Grid}">
+                                        <Setter Property="Grid.Row" Value="1"/>
                                         <Style.Triggers>
+                                            <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                                <Setter Property="Grid.Row" Value="0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="20,84,20,0"/>
+                                            </MultiDataTrigger>
                                             <MultiDataTrigger>
                                                 <MultiDataTrigger.Conditions>
                                                     <Condition Binding="{Binding IsComment}" Value="True"/>
@@ -870,11 +1003,29 @@
 
                                 <!-- Border to set background color and top border for this section.
                                      Gray while the probe runs, since the hostname can't be edited then. -->
-                                <Border Grid.ColumnSpan="4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Theme.Panel.Border}" CornerRadius="{DynamicResource Probe.BottomCornerRadius}">
+                                <Border>
                                     <Border.Style>
                                         <Style TargetType="{x:Type Border}">
+                                            <Setter Property="Grid.ColumnSpan" Value="4"/>
                                             <Setter Property="Background" Value="{DynamicResource Theme.Control.Background}"/>
+                                            <Setter Property="BorderThickness" Value="0,1,0,0"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Panel.Border}"/>
+                                            <Setter Property="CornerRadius" Value="{DynamicResource Probe.BottomCornerRadius}"/>
                                             <Style.Triggers>
+                                                <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                                    <Setter Property="BorderThickness" Value="1"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.Control.Border}"/>
+                                                    <Setter Property="CornerRadius" Value="8"/>
+                                                    <!-- The box ends before the Ping button, so the two stand apart -->
+                                                    <Setter Property="Grid.ColumnSpan" Value="3"/>
+                                                    <Setter Property="Margin" Value="0,0,8,0"/>
+                                                </MultiDataTrigger>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                                                     <Setter Property="Background" Value="{DynamicResource Theme.Panel.Background}"/>
                                                 </DataTrigger>
@@ -899,6 +1050,31 @@
                                        Margin="2,0,4,0"
                                        Cursor="Hand"
                                        MouseLeftButtonUp="ProbeTypeLabel_MouseLeftButtonUp"/>
+
+                                <!-- Hint in the empty hostname box of a new card -->
+                                <TextBlock Grid.Column="2"
+                                           Text="e.g. 192.168.1.20"
+                                           FontSize="13"
+                                           Margin="2,0,0,0"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False"
+                                           Foreground="{DynamicResource Theme.Text.Secondary}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="{x:Type TextBlock}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsActive}" Value="False"/>
+                                                        <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                                        <Condition Binding="{Binding HostLine, Converter={StaticResource StringLengthToBoolConverter}}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </MultiDataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
 
                                 <!-- Hostname textbox -->
                                 <TextBox Name="Hostname"
@@ -963,7 +1139,14 @@
                                                     CornerRadius="4"
                                                     Background="{TemplateBinding Background}">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0">
-                                                    <Image Width="16" Height="16"
+                                                    <Path x:Name="PingGlyph"
+                                                          Data="M4,2.5 L13,8 L4,13.5 Z"
+                                                          Width="16" Height="16"
+                                                          Margin="0,6"
+                                                          Fill="{DynamicResource Theme.Button.Default.Foreground}"
+                                                          Visibility="Collapsed"/>
+                                                    <Image x:Name="PingIcon"
+                                                           Width="16" Height="16"
                                                            Margin="0,6">
                                                         <Image.Style>
                                                             <Style TargetType="{x:Type Image}">
@@ -976,7 +1159,8 @@
                                                             </Style>
                                                         </Image.Style>
                                                     </Image>
-                                                    <TextBlock Visibility="{Binding ElementName=History, Path=ActualWidth, Converter={StaticResource ButtonTextVisibilityConverter}}"
+                                                    <TextBlock x:Name="PingText"
+                                                               Visibility="{Binding ElementName=History, Path=ActualWidth, Converter={StaticResource ButtonTextVisibilityConverter}}"
                                                                Foreground="{DynamicResource Theme.Text}"
                                                                FontSize="13"
                                                                VerticalAlignment="Center"
@@ -1014,12 +1198,53 @@
                                                 <Trigger Property="IsPressed" Value="True">
                                                     <Setter TargetName="PingButtonBorder" Property="Background" Value="{DynamicResource Theme.Control.Pressed.Background}"/>
                                                 </Trigger>
+                                                <!-- A new card: a filled accent button beside the hostname box -->
+                                                <MultiDataTrigger>
+                                                    <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                                    <Setter TargetName="PingButtonBorder" Property="Background" Value="{DynamicResource Theme.Button.Default.Background}"/>
+                                                    <Setter TargetName="PingButtonBorder" Property="BorderBrush" Value="{DynamicResource Theme.Button.Default.Background}"/>
+                                                    <Setter TargetName="PingButtonBorder" Property="CornerRadius" Value="8"/>
+                                                    <Setter TargetName="PingIcon" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="PingGlyph" Property="Visibility" Value="Visible"/>
+                                                    <Setter TargetName="PingText" Property="Foreground" Value="{DynamicResource Theme.Button.Default.Foreground}"/>
+                                                    <Setter TargetName="PingText" Property="FontWeight" Value="SemiBold"/>
+                                                </MultiDataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Button.Template>
                                 </Button>
 
                             </Grid>
+
+                            <!-- Dashed outline of a card with no host yet -->
+                            <Rectangle Grid.RowSpan="2"
+                                       RadiusX="9" RadiusY="9"
+                                       Stroke="{DynamicResource Theme.Control.Border}"
+                                       StrokeThickness="1.5"
+                                       StrokeDashArray="4 3"
+                                       IsHitTestVisible="False">
+                                <Rectangle.Style>
+                                    <Style TargetType="{x:Type Rectangle}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsActive}" Value="False"/>
+                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
+                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
+                                            <Condition Binding="{Binding IsComment}" Value="False"/>
+                                        </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Rectangle.Style>
+                            </Rectangle>
                         </Grid>
                     </Border>
                 </DataTemplate>
