@@ -315,6 +315,43 @@
             </MenuItem>
         </Menu>
 
+        <!-- Summary bar: how many hosts are online, slow or offline, and the ping settings.
+             RefreshSummary fills it in. -->
+        <Border x:Name="SummaryBar"
+                DockPanel.Dock="Top"
+                Height="32"
+                Padding="14,0"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource Theme.Panel.Border}"
+                Background="{DynamicResource Theme.TitleBar.Background}"
+                TextElement.FontFamily="Segoe UI"
+                TextElement.FontSize="13">
+            <DockPanel>
+                <TextBlock x:Name="SummarySettings"
+                           DockPanel.Dock="Right"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="{DynamicResource Theme.Text.Secondary}"/>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Ellipse Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center" Fill="{DynamicResource Theme.Status.Up.Foreground}"/>
+                    <TextBlock x:Name="SummaryUp" Text="0" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                    <TextBlock Text=" online" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Ellipse Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center" Fill="{DynamicResource Theme.Status.LatencyHigh.Foreground}"/>
+                    <TextBlock x:Name="SummaryWarn" Text="0" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                    <TextBlock Text=" high latency" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Ellipse Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center" Fill="{DynamicResource Theme.Status.Down.Foreground}"/>
+                    <TextBlock x:Name="SummaryDown" Text="0" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                    <TextBlock Text=" offline" VerticalAlignment="Center" Foreground="{DynamicResource Theme.Text}"/>
+                </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
 
         <!-- Probe type menu. Opens when / is typed in an empty hostname box, or the probe type label is clicked. -->
         <Popup x:Name="ProbeTypeMenu"

@@ -69,6 +69,62 @@ namespace vmPing.Views
 
             // Set items source for main GUI ItemsControl.
             ProbeItemsControl.ItemsSource = _probes;
+
+            // The summary bar counts the probes once a second, and whenever probes are added or removed.
+            _summaryTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            _summaryTimer.Tick += (s, e) => RefreshSummary();
+            _summaryTimer.Start();
+            _probes.CollectionChanged += (s, e) => RefreshSummary();
+            RefreshSummary();
+        }
+
+        private DispatcherTimer _summaryTimer;
+
+        // Fills in the summary bar: online, high latency and offline counts, and the ping settings.
+        private void RefreshSummary()
+        {
+            int up = 0, warn = 0, down = 0;
+            bool isRunning = false;
+            foreach (Probe probe in _probes)
+            {
+                if (probe.IsComment || !probe.IsActive)
+                {
+                    continue;
+                }
+                isRunning = true;
+                switch (probe.Status)
+                {
+                    case ProbeStatus.Up:
+                    case ProbeStatus.LatencyNormal:
+                        up++;
+                        break;
+                    case ProbeStatus.LatencyHigh:
+                    case ProbeStatus.Indeterminate:
+                        warn++;
+                        break;
+                    case ProbeStatus.Down:
+                    case ProbeStatus.Error:
+                        down++;
+                        break;
+                }
+            }
+
+            SummaryUp.Text = up.ToString();
+            SummaryWarn.Text = warn.ToString();
+            SummaryDown.Text = down.ToString();
+            SummarySettings.Text =
+                (isRunning ? "Running" : "Stopped") +
+                " \u00b7 interval " + FormatMilliseconds(ApplicationOptions.PingInterval) +
+                " \u00b7 timeout " + FormatMilliseconds(ApplicationOptions.PingTimeout);
+        }
+
+        private static string FormatMilliseconds(int milliseconds)
+        {
+            if (milliseconds < 1000)
+            {
+                return milliseconds + " ms";
+            }
+            return (milliseconds / 1000.0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + " s";
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)
