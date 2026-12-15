@@ -3,45 +3,45 @@
     <!-- Light theme colors. Colors.Dark.xaml has the same keys. -->
 
     <!-- Windows and panels -->
-    <SolidColorBrush x:Key="Theme.Window.Background" Color="#ffffff"/>
-    <SolidColorBrush x:Key="Theme.TitleBar.Background" Color="#f6f8fa"/>
-    <SolidColorBrush x:Key="Theme.Panel.Background" Color="#f6f8fa"/>
-    <SolidColorBrush x:Key="Theme.Panel.Border" Color="#d0d7de"/>
+    <SolidColorBrush x:Key="Theme.Window.Background" Color="#f4f5f7"/>
+    <SolidColorBrush x:Key="Theme.TitleBar.Background" Color="#ffffff"/>
+    <SolidColorBrush x:Key="Theme.Panel.Background" Color="#ffffff"/>
+    <SolidColorBrush x:Key="Theme.Panel.Border" Color="#e3e6ea"/>
 
     <!-- Text -->
-    <SolidColorBrush x:Key="Theme.Text" Color="#1f2328"/>
-    <SolidColorBrush x:Key="Theme.Text.Secondary" Color="#59636e"/>
-    <SolidColorBrush x:Key="Theme.Text.Disabled" Color="#8c959f"/>
+    <SolidColorBrush x:Key="Theme.Text" Color="#111827"/>
+    <SolidColorBrush x:Key="Theme.Text.Secondary" Color="#4b5563"/>
+    <SolidColorBrush x:Key="Theme.Text.Disabled" Color="#9ca3af"/>
 
     <!-- Controls: buttons, text boxes, drop-down lists -->
     <SolidColorBrush x:Key="Theme.Control.Background" Color="#ffffff"/>
-    <SolidColorBrush x:Key="Theme.Control.Border" Color="#818b98"/>
-    <SolidColorBrush x:Key="Theme.Control.Hover.Background" Color="#f3f5f7"/>
-    <SolidColorBrush x:Key="Theme.Control.Hover.Border" Color="#6e7781"/>
-    <SolidColorBrush x:Key="Theme.Control.Pressed.Background" Color="#e6e9ed"/>
-    <SolidColorBrush x:Key="Theme.Control.Disabled.Background" Color="#f6f8fa"/>
-    <SolidColorBrush x:Key="Theme.Control.Disabled.Border" Color="#d0d7de"/>
+    <SolidColorBrush x:Key="Theme.Control.Border" Color="#8b95a1"/>
+    <SolidColorBrush x:Key="Theme.Control.Hover.Background" Color="#f1f3f5"/>
+    <SolidColorBrush x:Key="Theme.Control.Hover.Border" Color="#6b7280"/>
+    <SolidColorBrush x:Key="Theme.Control.Pressed.Background" Color="#e5e7eb"/>
+    <SolidColorBrush x:Key="Theme.Control.Disabled.Background" Color="#f4f5f7"/>
+    <SolidColorBrush x:Key="Theme.Control.Disabled.Border" Color="#e3e6ea"/>
 
     <!-- Default button (OK) -->
-    <SolidColorBrush x:Key="Theme.Button.Default.Background" Color="#0969da"/>
+    <SolidColorBrush x:Key="Theme.Button.Default.Background" Color="#2563eb"/>
     <SolidColorBrush x:Key="Theme.Button.Default.Foreground" Color="#ffffff"/>
-    <SolidColorBrush x:Key="Theme.Button.Default.Hover.Background" Color="#0860ca"/>
-    <SolidColorBrush x:Key="Theme.Button.Default.Pressed.Background" Color="#0757ba"/>
+    <SolidColorBrush x:Key="Theme.Button.Default.Hover.Background" Color="#1d4ed8"/>
+    <SolidColorBrush x:Key="Theme.Button.Default.Pressed.Background" Color="#1e40af"/>
 
     <!-- Accent: check marks, keyboard focus, selected tab -->
-    <SolidColorBrush x:Key="Theme.Accent" Color="#0969da"/>
+    <SolidColorBrush x:Key="Theme.Accent" Color="#2563eb"/>
     <SolidColorBrush x:Key="Theme.Glyph.OnAccent" Color="#ffffff"/>
-    <SolidColorBrush x:Key="Theme.Focus.Ring" Color="#0969da"/>
-    <SolidColorBrush x:Key="Theme.Focus.Glow" Color="#300969da"/>
+    <SolidColorBrush x:Key="Theme.Focus.Ring" Color="#2563eb"/>
+    <SolidColorBrush x:Key="Theme.Focus.Glow" Color="#302563eb"/>
 
     <!-- List items and menu items -->
-    <SolidColorBrush x:Key="Theme.Item.Hover.Background" Color="#e5f3ff"/>
-    <SolidColorBrush x:Key="Theme.Item.Selected.Background" Color="#cce8ff"/>
-    <SolidColorBrush x:Key="Theme.Item.Selected.Border" Color="#99d1ff"/>
+    <SolidColorBrush x:Key="Theme.Item.Hover.Background" Color="#eff4ff"/>
+    <SolidColorBrush x:Key="Theme.Item.Selected.Background" Color="#dbe7fe"/>
+    <SolidColorBrush x:Key="Theme.Item.Selected.Border" Color="#bfd3fd"/>
 
     <!-- Menus, drop-downs and popups -->
     <SolidColorBrush x:Key="Theme.Popup.Background" Color="#ffffff"/>
-    <SolidColorBrush x:Key="Theme.Popup.Border" Color="#d0d7de"/>
+    <SolidColorBrush x:Key="Theme.Popup.Border" Color="#e3e6ea"/>
 
     <!-- Tooltips -->
     <SolidColorBrush x:Key="Theme.ToolTip.Background" Color="#32383f"/>
@@ -50,10 +50,10 @@
     <SolidColorBrush x:Key="Theme.ToolTip.Text.Secondary" Color="#d1d7e0"/>
 
     <!-- Icons -->
-    <SolidColorBrush x:Key="Theme.Icon" Color="#1f2328"/>
+    <SolidColorBrush x:Key="Theme.Icon" Color="#111827"/>
 
     <!-- Probe border: the outline around each probe with spacing, and the line between probes without it -->
-    <SolidColorBrush x:Key="Theme.Probe.Border" Color="#29000000"/>
+    <SolidColorBrush x:Key="Theme.Probe.Border" Color="#e3e6ea"/>
     <SolidColorBrush x:Key="Theme.Probe.Divider" Color="#111111"/>
 
     <!-- Probe title bar: the band shown on hover, and the grip and button icons -->
@@ -75,16 +75,16 @@
     <SolidColorBrush x:Key="Theme.Log.Background" Color="#ffffff"/>
 
     <!-- Status changes: the tag behind each status, and its text -->
-    <SolidColorBrush x:Key="Theme.Status.Up.Background" Color="#dafbe1"/>
-    <SolidColorBrush x:Key="Theme.Status.Up.Foreground" Color="#116329"/>
-    <SolidColorBrush x:Key="Theme.Status.Down.Background" Color="#ffebe9"/>
-    <SolidColorBrush x:Key="Theme.Status.Down.Foreground" Color="#a40e26"/>
+    <SolidColorBrush x:Key="Theme.Status.Up.Background" Color="#ecfdf5"/>
+    <SolidColorBrush x:Key="Theme.Status.Up.Foreground" Color="#047857"/>
+    <SolidColorBrush x:Key="Theme.Status.Down.Background" Color="#fee2e2"/>
+    <SolidColorBrush x:Key="Theme.Status.Down.Foreground" Color="#b91c1c"/>
     <SolidColorBrush x:Key="Theme.Status.Start.Background" Color="#ddf4ff"/>
     <SolidColorBrush x:Key="Theme.Status.Start.Foreground" Color="#0550ae"/>
     <SolidColorBrush x:Key="Theme.Status.Stop.Background" Color="#fff8c5"/>
     <SolidColorBrush x:Key="Theme.Status.Stop.Foreground" Color="#7d4e00"/>
-    <SolidColorBrush x:Key="Theme.Status.LatencyHigh.Background" Color="#fff1e5"/>
-    <SolidColorBrush x:Key="Theme.Status.LatencyHigh.Foreground" Color="#953800"/>
+    <SolidColorBrush x:Key="Theme.Status.LatencyHigh.Background" Color="#fffbeb"/>
+    <SolidColorBrush x:Key="Theme.Status.LatencyHigh.Foreground" Color="#b45309"/>
     <SolidColorBrush x:Key="Theme.Status.LatencyNormal.Background" Color="#d3f5f0"/>
     <SolidColorBrush x:Key="Theme.Status.LatencyNormal.Foreground" Color="#0a5c55"/>
 
