@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
 namespace vmPing.Probes
@@ -31,6 +32,7 @@ namespace vmPing.Probes
                 if (value > _lost)
                 {
                     _isLastLost = true;
+                    AddHistory(null);
                 }
                 _lost = value;
                 OnPropertyChanged();
@@ -61,7 +63,38 @@ namespace vmPing.Probes
             _timeCount++;
             LastTime = milliseconds;
             _isLastLost = false;
+            AddHistory(milliseconds);
             OnLatencyChanged();
+        }
+
+        // The last few round-trip times for the card's graph, oldest first. A lost ping is null.
+        public const int HistoryLength = 30;
+        private readonly Queue<long?> _history = new Queue<long?>();
+        private readonly object _historyLock = new object();
+
+        // Goes up each time the history changes, so the graph knows to redraw.
+        public int HistoryVersion { get; private set; }
+
+        public long?[] GetHistory()
+        {
+            lock (_historyLock)
+            {
+                return _history.ToArray();
+            }
+        }
+
+        private void AddHistory(long? milliseconds)
+        {
+            lock (_historyLock)
+            {
+                _history.Enqueue(milliseconds);
+                while (_history.Count > HistoryLength)
+                {
+                    _history.Dequeue();
+                }
+                HistoryVersion++;
+            }
+            OnPropertyChanged(nameof(HistoryVersion));
         }
 
         // The round-trip time of the last reply, in milliseconds.
@@ -96,6 +129,12 @@ namespace vmPing.Probes
             _totalTime = _timeCount = 0;
             LastTime = 0;
             _isLastLost = false;
+            lock (_historyLock)
+            {
+                _history.Clear();
+                HistoryVersion++;
+            }
+            OnPropertyChanged(nameof(HistoryVersion));
             OnPropertyChanged(nameof(Sent));
             OnPropertyChanged(nameof(Received));
             OnPropertyChanged(nameof(Lost));

@@ -601,6 +601,34 @@
                                     </StackPanel>
                                 </Grid>
 
+                                <!-- Latency graph: the last 30 pings, with a tick for each lost one -->
+                                <c:Sparkline DockPanel.Dock="Top"
+                                             Height="40"
+                                             Margin="12,0,12,8"
+                                             Statistics="{Binding Statistics}"
+                                             LossBrush="{DynamicResource Theme.Status.Down.Foreground}">
+                                    <c:Sparkline.Style>
+                                        <Style TargetType="{x:Type c:Sparkline}">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Setter Property="Stroke" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsComment}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Status}" Value="Down">
+                                                    <Setter Property="Stroke" Value="{DynamicResource Theme.Text.Disabled}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </c:Sparkline.Style>
+                                </c:Sparkline>
+
                                 <!-- Traceroute and DNS status -->
                                 <Border DockPanel.Dock="Bottom"
                                         Background="{DynamicResource Theme.Probe.StatusBar.Background}">
