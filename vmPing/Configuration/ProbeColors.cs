@@ -52,6 +52,34 @@ namespace vmPing.Configuration
             return new ProbeColors
             {
                 BackgroundInactive = "#eceafa",
+                BackgroundUp = "#10b981",
+                BackgroundDown = "#dc2626",
+                BackgroundIndeterminate = "#d97706",
+                BackgroundError = "#b45309",
+                BackgroundTool = "#505050",
+
+                ForegroundInactive = "#839496",
+                ForegroundUp = "#002b36",
+                ForegroundDown = "#002b36",
+                ForegroundIndeterminate = "#002b36",
+                ForegroundError = "#000000",
+                ForegroundTool = "#f0f0f0",
+
+                StatisticsInactive = "#657b83",
+                StatisticsUp = "#fdf6e3",
+                StatisticsDown = "#fdf6e3",
+                StatisticsIndeterminate = "#111",
+                StatisticsError = "#ffffff"
+            };
+        }
+
+        // The light defaults of vmPing 1.4.1 and earlier. Configuration files from those versions
+        // saved these colors, so they still count as unchanged colors when such a file is upgraded.
+        public static ProbeColors CreateLegacyLightDefaults()
+        {
+            return new ProbeColors
+            {
+                BackgroundInactive = "#eceafa",
                 BackgroundUp = "#859900",
                 BackgroundDown = "#dc322f",
                 BackgroundIndeterminate = "#dfdf00",
@@ -78,10 +106,10 @@ namespace vmPing.Configuration
             return new ProbeColors
             {
                 BackgroundInactive = "#1c2128",
-                BackgroundUp = "#2ec267",
-                BackgroundDown = "#ff5c5c",
-                BackgroundIndeterminate = "#facc15",
-                BackgroundError = "#ff5fd7",
+                BackgroundUp = "#34d399",
+                BackgroundDown = "#f87171",
+                BackgroundIndeterminate = "#fbbf24",
+                BackgroundError = "#f59e0b",
                 BackgroundTool = "#2d333b",
 
                 ForegroundInactive = "#9da7b3",

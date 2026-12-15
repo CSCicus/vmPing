@@ -419,7 +419,7 @@ namespace vmPing.Configuration
             ProbeColors defaults = ProbeColors.CreateLightDefaults();
             ProbeColors colors = defaults.Clone();
             ApplyProbeColors(colors, ToOptions(nodes));
-            if (colors.Matches(defaults))
+            if (colors.Matches(defaults) || colors.Matches(ProbeColors.CreateLegacyLightDefaults()))
             {
                 return;
             }

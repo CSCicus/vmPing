@@ -23,15 +23,15 @@
         <PopupAnimation x:Key="{x:Static SystemParameters.MenuPopupAnimationKey}">None</PopupAnimation>
 
         <!-- Probe spacing. RefreshProbeSpacing sets these from the "Space between probes" option. -->
-        <Thickness x:Key="Probes.Padding">2</Thickness>
+        <Thickness x:Key="Probes.Padding">6</Thickness>
         <Thickness x:Key="Probes.Margin">0</Thickness>
         <SolidColorBrush x:Key="Probes.BorderBrush" Color="Transparent"/>
-        <Thickness x:Key="Probe.Margin">2</Thickness>
+        <Thickness x:Key="Probe.Margin">4</Thickness>
         <Thickness x:Key="Probe.BorderThickness">1</Thickness>
         <SolidColorBrush x:Key="Probe.BorderBrush" Color="Transparent"/>
-        <CornerRadius x:Key="Probe.CornerRadius">4</CornerRadius>
-        <CornerRadius x:Key="Probe.TopCornerRadius">3,3,0,0</CornerRadius>
-        <CornerRadius x:Key="Probe.BottomCornerRadius">0,0,3,3</CornerRadius>
+        <CornerRadius x:Key="Probe.CornerRadius">10</CornerRadius>
+        <CornerRadius x:Key="Probe.TopCornerRadius">9,9,0,0</CornerRadius>
+        <CornerRadius x:Key="Probe.BottomCornerRadius">0,0,9,9</CornerRadius>
 
         <!-- Probe title bar buttons. The button's content is the icon. -->
         <Style x:Key="ProbeTitleButtonStyle" TargetType="{x:Type Button}">
@@ -354,13 +354,17 @@
                 <DataTemplate>
                     <Border Margin="{DynamicResource Probe.Margin}"
                             BorderThickness="{DynamicResource Probe.BorderThickness}"
-                            BorderBrush="{DynamicResource Probe.BorderBrush}"
                             CornerRadius="{DynamicResource Probe.CornerRadius}">
-                        <!-- Probe status color -->
+                        <!-- Card: neutral background; the status shows in the pill. A host that is down gets a tinted card and a border in its status color. -->
                         <Border.Style>
                             <Style TargetType="{x:Type Border}">
-                                <Setter Property="Background" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                                <Setter Property="Background" Value="{DynamicResource Theme.Panel.Background}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Probe.BorderBrush}"/>
                                 <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="Down">
+                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                        <Setter Property="BorderBrush" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsComment}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource Theme.Probe.Comment.Background}"/>
                                     </DataTrigger>
@@ -431,6 +435,62 @@
                                             PreviewMouseLeftButtonDown="ProbeTitle_PreviewMouseLeftButtonDown"
                                             PreviewMouseMove="ProbeTitle_PreviewMouseMove"/>
 
+                                    <!-- Status pill: a tinted tag with a dot in the probe's status color. Clicks go through to the drag area. -->
+                                    <Border Grid.Column="1"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            Margin="6,4,0,4"
+                                            Padding="8,2,10,2"
+                                            CornerRadius="9"
+                                            IsHitTestVisible="False">
+                                        <Border.Style>
+                                            <Style TargetType="{x:Type Border}">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Up">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Tag" Value="Online"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Up.Background}"/>
+                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Up.Foreground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Down">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Tag" Value="Offline"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="LatencyHigh">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Tag" Value="High latency"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.LatencyHigh.Background}"/>
+                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.LatencyHigh.Foreground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Indeterminate">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Tag" Value="Unstable"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Stop.Background}"/>
+                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Stop.Foreground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding Status}" Value="Error">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Setter Property="Tag" Value="Error"/>
+                                                        <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                                        <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsComment}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                     Fill="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                                            <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                                       Text="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Border}}}"/>
+                                        </StackPanel>
+                                    </Border>
+
                                     <!-- Buttons -->
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                                         <StackPanel.Style>
@@ -492,7 +552,7 @@
                                             <Setter Property="FontFamily" Value="Segoe UI"/>
                                             <Setter Property="FontSize" Value="12"/>
                                             <Setter Property="FontWeight" Value="Bold"/>
-                                            <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource ProbeStatusToStatisticsBrushConverter}}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Theme.Text.Secondary}"/>
                                             <!-- Numbers flash when they change -->
                                             <Style.Triggers>
                                                 <EventTrigger RoutedEvent="Binding.TargetUpdated">
@@ -566,7 +626,7 @@
                                                FontSize="12"
                                                FontWeight="Bold"
                                                TextTrimming="CharacterEllipsis"
-                                               Foreground="{Binding Status, Converter={StaticResource ProbeStatusToStatisticsBrushConverter}}"/>
+                                               Foreground="{DynamicResource Theme.Text.Secondary}"/>
                                 </Border>
 
                                 <!-- Output, or a comment in its place -->
@@ -574,7 +634,7 @@
                                     <!-- Ping history -->
                                     <c:ProbeOutputBox x:Name="History"
                                                       Probe="{Binding}"
-                                                      Foreground="{Binding Status, Converter={StaticResource ProbeStatusToForegroundBrushConverter}}"
+                                                      Foreground="{DynamicResource Theme.Text}"
                                                       FontSize="{Binding Type, Converter={StaticResource ProbeTypeToFontSizeConverter}}">
                                         <!-- Hidden for comments. The output is kept, for if the line becomes a host again. -->
                                         <c:ProbeOutputBox.Style>
