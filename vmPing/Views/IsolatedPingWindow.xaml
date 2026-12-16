@@ -30,147 +30,39 @@
         </Style>
     </Window.Style>
 
-    <!-- Items Control -->
-    <Border BorderBrush="{DynamicResource Theme.Probe.Divider}" BorderThickness="0,1,0,0" Margin="0,0,0,0" CornerRadius="0"
-            Background="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
+    <!-- The probe as one large card, the same as in the main window -->
+    <Border Margin="10"
+            BorderThickness="1"
+            CornerRadius="10">
+        <Border.Style>
+            <Style TargetType="{x:Type Border}">
+                <Setter Property="Background" Value="{DynamicResource Theme.Panel.Background}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Theme.Probe.Border}"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value="Down">
+                        <Setter Property="Background" Value="{DynamicResource Theme.Probe.Down.Background}"/>
+                        <Setter Property="BorderBrush" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+        <DockPanel>
 
-            <!-- Ping output section -->
-            <DockPanel Grid.Row="1">
-                
-                <!-- Ping statistics -->
-                <DockPanel DockPanel.Dock="Bottom"
-                           Background="{DynamicResource Theme.Probe.StatusBar.Background}">
-                    <DockPanel.Style>
-                        <Style TargetType="{x:Type DockPanel}">
-                            <!-- Statistics are show only if: ProbeType = Ping and Statistics.Sent != 0 -->
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DockPanel.Style>
-                    <DockPanel.Resources>
-                        <Style TargetType="{x:Type TextBlock}">
-                            <Setter Property="FontFamily" Value="Segoe UI"/>
-                            <Setter Property="FontSize" Value="12"/>
-                            <Setter Property="FontWeight" Value="Bold"/>
-                            <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource ProbeStatusToStatisticsBrushConverter}}"/>
-                            <!-- Numbers flash when they change -->
-                            <Style.Triggers>
-                                <EventTrigger RoutedEvent="Binding.TargetUpdated">
-                                    <BeginStoryboard>
-                                        <Storyboard>
-                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                             AutoReverse="True"
-                                                             From="1.0" To="0.75" Duration="0:0:0.3"/>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </DockPanel.Resources>
-                    <!-- Full line when it fits, else just the sent and received counts -->
-                    <c:FirstFitPanel Margin="6,2,6,3">
-                        <!-- Full: the gaps between the counts shrink from 16 to 6 before switching -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="100*" MinWidth="6" MaxWidth="16"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="100*" MinWidth="6" MaxWidth="16"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <TextBlock Text="Sent: " Opacity="0.8"/>
-                                <TextBlock Text="{Binding Statistics.Sent, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                <TextBlock Text="Received: " Opacity="0.8"/>
-                                <TextBlock Text="{Binding Statistics.Received, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="4" Orientation="Horizontal">
-                                <TextBlock Text="Lost: " Opacity="0.8"/>
-                                <TextBlock Text="{Binding Statistics.Lost, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                            </StackPanel>
-                        </Grid>
-                        <!-- Compact: arrows for sent and received, no lost count -->
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#x2191;" Opacity="0.8" Margin="0,0,2,0"/>
-                            <TextBlock Text="{Binding Statistics.Sent, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                            <TextBlock Text="&#x2193;" Opacity="0.8" Margin="8,0,2,0"/>
-                            <TextBlock Text="{Binding Statistics.Received, Mode=OneWay, UpdateSourceTrigger=PropertyChanged, NotifyOnTargetUpdated=True}"/>
-                        </StackPanel>
-                    </c:FirstFitPanel>
-                </DockPanel>
-
-                <!-- Traceroute and DNS status -->
-                <Border DockPanel.Dock="Bottom"
-                        Background="{DynamicResource Theme.Probe.StatusBar.Background}">
-                    <Border.Style>
-                        <Style TargetType="{x:Type Border}">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Type}" Value="Ping">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding ToolStatus}" Value="">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
-                    <TextBlock Text="{Binding ToolStatus}"
-                               Margin="6,2,6,3"
-                               FontFamily="Segoe UI"
-                               FontSize="12"
-                               FontWeight="Bold"
-                               TextTrimming="CharacterEllipsis"
-                               Foreground="{Binding Status, Converter={StaticResource ProbeStatusToStatisticsBrushConverter}}"/>
-                </Border>
-
-                <!-- Ping history -->
-                <c:ProbeOutputBox x:Name="History"
-                                  Probe="{Binding}"
-                                  Foreground="{Binding Status, Converter={StaticResource ProbeStatusToForegroundBrushConverter}}"
-                                  FontSize="{Binding Type, Converter={StaticResource ProbeTypeToFontSizeConverter}}">
-                    <c:ProbeOutputBox.Resources>
-                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ScrollBarStyle.Probe}">
-                            <Setter Property="Opacity" Value="0.4"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
-                                    <Setter Property="Opacity" Value="1.0"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </c:ProbeOutputBox.Resources>
-                </c:ProbeOutputBox>
-            </DockPanel>
-
-            
-            <!-- Hostname section -->
-            <Border Grid.Row="0"
-                    MinHeight="30"
-                    Background="#80000000">
-                <StackPanel Orientation="Horizontal"
-                            HorizontalAlignment="Center">
-                    <Label Style="{StaticResource ProbeTypeLabel}"
-                           Margin="0,0,8,0"/>
+            <!-- Header: the alias or hostname, the probe type and the status pill -->
+            <Grid DockPanel.Dock="Top" Margin="14,12,14,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Label Style="{StaticResource ProbeTypeLabel}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <!-- The alias, or the hostname if there's no alias -->
-                    <TextBlock FontWeight="SemiBold"
-                               Foreground="#eee"
-                               FontSize="20"
-                               Padding="0,0,0,5"
-                               VerticalAlignment="Center">
+                    <TextBlock FontFamily="Segoe UI"
+                               FontWeight="SemiBold"
+                               FontSize="18"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Theme.Text}">
                         <TextBlock.Style>
                             <Style TargetType="{x:Type TextBlock}">
                                 <Setter Property="Text" Value="{Binding DisplayAlias}"/>
@@ -186,7 +78,194 @@
                         </TextBlock.Style>
                     </TextBlock>
                 </StackPanel>
-            </Border>
-        </Grid>
+
+                <!-- Status pill: a tinted tag with a dot in the probe's status color -->
+                <Border Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Margin="8,0,0,0"
+                        Padding="8,2,10,2"
+                        CornerRadius="9">
+                    <Border.Style>
+                        <Style TargetType="{x:Type Border}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Status}" Value="Up">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Tag" Value="Online"/>
+                                    <Setter Property="Background" Value="{DynamicResource Theme.Status.Up.Background}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Up.Foreground}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Down">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Tag" Value="Offline"/>
+                                    <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="LatencyHigh">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Tag" Value="High latency"/>
+                                    <Setter Property="Background" Value="{DynamicResource Theme.Status.LatencyHigh.Background}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.LatencyHigh.Foreground}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Indeterminate">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Tag" Value="Unstable"/>
+                                    <Setter Property="Background" Value="{DynamicResource Theme.Status.Stop.Background}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Stop.Foreground}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Error">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Setter Property="Tag" Value="Error"/>
+                                    <Setter Property="Background" Value="{DynamicResource Theme.Status.Down.Background}"/>
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"
+                                 Fill="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                        <TextBlock FontFamily="Segoe UI" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   Text="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type Border}}}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Latency and statistics: the last round-trip time large, loss and average beside it -->
+            <Grid DockPanel.Dock="Top" Margin="14,0,14,4">
+                <Grid.Style>
+                    <Style TargetType="{x:Type Grid}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.ToolTip>
+                    <TextBlock>
+                        <Run Text="Sent: "/><Run Text="{Binding Statistics.Sent, Mode=OneWay}"/>
+                        <Run Text="   Received: "/><Run Text="{Binding Statistics.Received, Mode=OneWay}"/>
+                        <Run Text="   Lost: "/><Run Text="{Binding Statistics.Lost, Mode=OneWay}"/>
+                    </TextBlock>
+                </Grid.ToolTip>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <TextBlock Text="{Binding Statistics.LatencyText, Mode=OneWay}"
+                               FontFamily="Segoe UI"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               VerticalAlignment="Bottom">
+                        <TextBlock.Style>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="Foreground" Value="{DynamicResource Theme.Text}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Status}" Value="Down">
+                                        <Setter Property="Foreground" Value="{DynamicResource Theme.Status.Down.Foreground}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Status}" Value="LatencyHigh">
+                                        <Setter Property="Foreground" Value="{DynamicResource Theme.Status.LatencyHigh.Foreground}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock Text="{Binding Statistics.LatencyUnit, Mode=OneWay}"
+                               FontFamily="Segoe UI"
+                               FontSize="14"
+                               Margin="4,0,0,7"
+                               VerticalAlignment="Bottom"
+                               Foreground="{DynamicResource Theme.Text.Secondary}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="8,0,0,6">
+                    <StackPanel.Resources>
+                        <Style TargetType="{x:Type TextBlock}">
+                            <Setter Property="FontFamily" Value="Segoe UI"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Theme.Text.Secondary}"/>
+                        </Style>
+                    </StackPanel.Resources>
+                    <TextBlock Text="{Binding Statistics.LossText, Mode=OneWay}"/>
+                    <TextBlock Text="{Binding Statistics.AverageText, Mode=OneWay}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Traceroute and DNS status -->
+            <TextBlock DockPanel.Dock="Top"
+                       Text="{Binding ToolStatus}"
+                       Margin="14,0,14,6"
+                       FontFamily="Segoe UI"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis"
+                       Foreground="{DynamicResource Theme.Text.Secondary}">
+                <TextBlock.Style>
+                    <Style TargetType="{x:Type TextBlock}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Type}" Value="Ping">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding ToolStatus}" Value="">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Output, with the latency graph faded behind it -->
+            <Grid Margin="0,0,0,8">
+                <c:Sparkline Margin="14,6,24,4"
+                             Opacity="0.8"
+                             TextSource="{Binding ElementName=History}"
+                             IsHitTestVisible="False"
+                             Statistics="{Binding Statistics}"
+                             LossBrush="{DynamicResource Theme.Status.Down.Foreground}">
+                    <c:Sparkline.Style>
+                        <Style TargetType="{x:Type c:Sparkline}">
+                            <Setter Property="Stroke" Value="{Binding Status, Converter={StaticResource ProbeStatusToBackgroundBrushConverter}}"/>
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=Type}" Value="Ping">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Path=Statistics.Sent}" Value="0">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Status}" Value="Down">
+                                    <Setter Property="Stroke" Value="{DynamicResource Theme.Text.Disabled}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:Sparkline.Style>
+                </c:Sparkline>
+
+                <!-- Ping history -->
+                <c:ProbeOutputBox x:Name="History"
+                                  Margin="8,0,4,0"
+                                  Probe="{Binding}"
+                                  Foreground="{DynamicResource Theme.Text.Secondary}"
+                                  FontSize="{Binding Type, Converter={StaticResource ProbeTypeToFontSizeConverter}}">
+                    <c:ProbeOutputBox.Resources>
+                        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource ScrollBarStyle.Probe}">
+                            <Setter Property="Opacity" Value="0.4"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                    <Setter Property="Opacity" Value="1.0"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </c:ProbeOutputBox.Resources>
+                </c:ProbeOutputBox>
+            </Grid>
+        </DockPanel>
     </Border>
 </Window>

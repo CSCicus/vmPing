@@ -7,8 +7,8 @@
         Title="vmPing"
         UseLayoutRounding="False"
         SnapsToDevicePixels="True"
-        Height="400"
-        Width="800"
+        Height="580"
+        Width="600"
         MinHeight="200"
         MinWidth="350"
         Background="{DynamicResource Theme.Window.Background}"
@@ -87,7 +87,7 @@
 
         <!-- Probe title bar buttons. The button's content is the icon. -->
         <Style x:Key="ProbeTitleButtonStyle" TargetType="{x:Type Button}">
-            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Padding" Value="5,3"/>
             <Setter Property="IsTabStop" Value="False"/>
             <Setter Property="ToolTipService.InitialShowDelay" Value="1500"/>
             <Setter Property="ToolTipService.ShowDuration" Value="2000"/>
@@ -100,13 +100,12 @@
                                     Background="{DynamicResource Theme.Probe.TitleBar.Icon}"
                                     CornerRadius="3"
                                     Opacity="0"/>
-                            <!-- Icon -->
-                            <Image x:Name="icon"
-                                   Source="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Width="14"
-                                   Height="14"
-                                   Margin="{TemplateBinding Padding}"
-                                   Opacity="0.9"/>
+                            <!-- Icon: the button's content, a 16x16 drawn path -->
+                            <ContentPresenter x:Name="icon"
+                                              Width="16"
+                                              Height="16"
+                                              Margin="{TemplateBinding Padding}"
+                                              Opacity="0.85"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
@@ -697,24 +696,36 @@
 
                                         <!-- Button: Edit alias -->
                                         <Button Style="{StaticResource ProbeTitleButtonStyle}"
-                                                Content="{DynamicResource icon.pencil}"
                                                 Margin="0,0,1,0"
                                                 ToolTip="{x:Static resource:Strings.Tooltip_EditAlias}"
                                                 IsEnabled="{Binding ElementName=Hostname, Path=Text, Converter={StaticResource StringLengthToBoolConverter}}"
-                                                Click="EditAlias_Click"/>
+                                                Click="EditAlias_Click">
+                                            <Path Width="16" Height="16" Stretch="None"
+                                                  Data="M10.5,2.8 L13.2,5.5 L5.8,12.9 L2.8,13.2 L3.1,10.2 Z M9,4.3 L11.7,7"
+                                                  Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Button>
 
                                         <!-- Button: Isolated view -->
                                         <Button Style="{StaticResource ProbeTitleButtonStyle}"
-                                                Content="{DynamicResource icon.window-restore}"
                                                 Margin="0,0,1,0"
                                                 ToolTip="{x:Static resource:Strings.Tooltip_IsolatedView}"
-                                                Click="IsolatedView_Click"/>
+                                                Click="IsolatedView_Click">
+                                            <Path Width="16" Height="16" Stretch="None"
+                                                  Data="M6,2.5 H12.5 Q13.5,2.5 13.5,3.5 V10 M3.5,5.5 H9.5 Q10.5,5.5 10.5,6.5 V12.5 Q10.5,13.5 9.5,13.5 H3.5 Q2.5,13.5 2.5,12.5 V6.5 Q2.5,5.5 3.5,5.5 Z"
+                                                  Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Button>
 
                                         <!-- Button: Remove probe -->
                                         <Button Style="{StaticResource ProbeTitleButtonStyle}"
-                                                Content="{DynamicResource icon.window-close}"
                                                 ToolTip="{x:Static resource:Strings.Tooltip_Close}"
-                                                Click="RemoveProbe_Click"/>
+                                                Click="RemoveProbe_Click">
+                                            <Path Width="16" Height="16" Stretch="None"
+                                                  Data="M4,4 L12,12 M12,4 L4,12"
+                                                  Stroke="{DynamicResource Theme.Icon}" StrokeThickness="1.4"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
 
@@ -824,7 +835,8 @@
                                     <!-- Latency graph: the last 30 pings, with a tick for each lost one. It lies behind the
                                              ping output, faded, so the output gets the full height and stays readable. -->
                                     <c:Sparkline Margin="12,6,22,4"
-                                                 Opacity="0.45"
+                                                 Opacity="0.8"
+                                                 TextSource="{Binding ElementName=History}"
                                                  IsHitTestVisible="False"
                                                  Statistics="{Binding Statistics}"
                                                  LossBrush="{DynamicResource Theme.Status.Down.Foreground}">
@@ -968,11 +980,12 @@
 
                             <!-- Hostname and ping button section -->
                                 <!-- Hidden for comments, except while editing. Opacity keeps it clickable and focusable.
-                                     On a new card it is a rounded box with the Ping button beside it, under the invitation. -->
+                                     It is a rounded box with the button beside it. -->
                             <Grid>
                                 <Grid.Style>
                                     <Style TargetType="{x:Type Grid}">
                                         <Setter Property="Grid.Row" Value="1"/>
+                                        <Setter Property="Margin" Value="12,0,12,12"/>
                                         <Style.Triggers>
                                             <MultiDataTrigger>
                                         <MultiDataTrigger.Conditions>
@@ -1000,31 +1013,18 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Border to set background color and top border for this section.
-                                     Gray while the probe runs, since the hostname can't be edited then. -->
+                                <!-- The hostname box. Gray while the probe runs, since the hostname can't be edited then. -->
                                 <Border>
                                     <Border.Style>
                                         <Style TargetType="{x:Type Border}">
-                                            <Setter Property="Grid.ColumnSpan" Value="4"/>
+                                            <!-- The box ends before the button, so the two stand apart -->
+                                            <Setter Property="Grid.ColumnSpan" Value="3"/>
+                                            <Setter Property="Margin" Value="0,0,8,0"/>
                                             <Setter Property="Background" Value="{DynamicResource Theme.Control.Background}"/>
-                                            <Setter Property="BorderThickness" Value="0,1,0,0"/>
-                                            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Panel.Border}"/>
-                                            <Setter Property="CornerRadius" Value="{DynamicResource Probe.BottomCornerRadius}"/>
+                                            <Setter Property="BorderThickness" Value="1"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Theme.Control.Border}"/>
+                                            <Setter Property="CornerRadius" Value="8"/>
                                             <Style.Triggers>
-                                                <MultiDataTrigger>
-                                        <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding IsActive}" Value="False"/>
-                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
-                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
-                                            <Condition Binding="{Binding IsComment}" Value="False"/>
-                                        </MultiDataTrigger.Conditions>
-                                                    <Setter Property="BorderThickness" Value="1"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource Theme.Control.Border}"/>
-                                                    <Setter Property="CornerRadius" Value="8"/>
-                                                    <!-- The box ends before the Ping button, so the two stand apart -->
-                                                    <Setter Property="Grid.ColumnSpan" Value="3"/>
-                                                    <Setter Property="Margin" Value="0,0,8,0"/>
-                                                </MultiDataTrigger>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                                                     <Setter Property="Background" Value="{DynamicResource Theme.Panel.Background}"/>
                                                 </DataTrigger>
@@ -1092,7 +1092,7 @@
                                         Grid.Column="3"
                                         FontSize="14"
                                         Padding="0,2"
-                                        Margin="2"
+                                        Margin="0"
                                         HorizontalAlignment="Right"
                                         Background="{DynamicResource Theme.Control.Background}">
                                     <!-- Comments can't be started, so the button can't be focused or clicked. -->
@@ -1110,7 +1110,7 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border Name="PingButtonBorder" BorderThickness="1" BorderBrush="{DynamicResource Theme.Control.Border}"
-                                                    CornerRadius="4"
+                                                    CornerRadius="8"
                                                     Background="{TemplateBinding Background}">
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0">
                                                     <Path x:Name="PingGlyph"
@@ -1172,14 +1172,12 @@
                                                 <Trigger Property="IsPressed" Value="True">
                                                     <Setter TargetName="PingButtonBorder" Property="Background" Value="{DynamicResource Theme.Control.Pressed.Background}"/>
                                                 </Trigger>
-                                                <!-- A new card: a filled accent button beside the hostname box -->
+                                                <!-- Not running: a filled accent button (Ping, Look up, Trace). Running: outlined (Stop). -->
                                                 <MultiDataTrigger>
                                                     <MultiDataTrigger.Conditions>
-                                            <Condition Binding="{Binding IsActive}" Value="False"/>
-                                            <Condition Binding="{Binding Status}" Value="Inactive"/>
-                                            <Condition Binding="{Binding Statistics.Sent}" Value="0"/>
-                                            <Condition Binding="{Binding IsComment}" Value="False"/>
-                                        </MultiDataTrigger.Conditions>
+                                                        <Condition Binding="{Binding IsActive}" Value="False"/>
+                                                        <Condition Binding="{Binding IsComment}" Value="False"/>
+                                                    </MultiDataTrigger.Conditions>
                                                     <Setter TargetName="PingButtonBorder" Property="Background" Value="{DynamicResource Theme.Button.Default.Background}"/>
                                                     <Setter TargetName="PingButtonBorder" Property="BorderBrush" Value="{DynamicResource Theme.Button.Default.Background}"/>
                                                     <Setter TargetName="PingButtonBorder" Property="CornerRadius" Value="8"/>

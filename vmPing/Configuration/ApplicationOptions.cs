@@ -55,8 +55,8 @@ namespace vmPing.Configuration
         public static string InitialFavorite { get; set; } = null;
         public static bool IsStartMinimizedEnabled { get; set; } = false;
         public static WindowStartupOption WindowSizeOption { get; set; } = WindowStartupOption.Fixed;
-        public static int WindowWidth { get; set; } = 800;
-        public static int WindowHeight { get; set; } = 400;
+        public static int WindowWidth { get; set; } = 600;
+        public static int WindowHeight { get; set; } = 580;
         public static bool IsWindowMaximized { get; set; } = false;
         public static WindowStartupOption WindowPositionOption { get; set; } = WindowStartupOption.Default;
         public static int WindowLeft { get; set; } = 100;

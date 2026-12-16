@@ -1212,8 +1212,13 @@ namespace vmPing.Views
         // Applies the size and position options before the window is shown.
         private void ApplyStartupWindowPlacement()
         {
-            Width = ApplicationOptions.WindowWidth;
-            Height = ApplicationOptions.WindowHeight;
+            // A remembered or fixed size comes from the options. Otherwise the window keeps the
+            // default size set in MainWindow.xaml, even if an older size was saved in the configuration file.
+            if (ApplicationOptions.WindowSizeOption != WindowStartupOption.Default)
+            {
+                Width = ApplicationOptions.WindowWidth;
+                Height = ApplicationOptions.WindowHeight;
+            }
 
             if (ApplicationOptions.WindowPositionOption != WindowStartupOption.Default)
             {
