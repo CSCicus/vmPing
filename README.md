@@ -1,5 +1,56 @@
-vmPing
-======
+vmPing – Redesign
+=================
+> **This is an unofficial fork of [r-smith/vmPing](https://github.com/r-smith/vmPing)** with a redesigned user interface.
+> All credit for vmPing goes to its author, [r-smith](https://github.com/r-smith). The redesign is built on the main branch of the original
+> project (after version 1.4.1) and keeps all of its features. The original README follows below the redesign section.
+
+The redesign replaces the color-filled tiles with clean cards. Each host shows its status as a colored tag, its latency
+as a large number with a small graph, and the whole window has one consistent look in both the light and the dark theme.
+
+Screenshots
+-----------
+##### Light theme
+![Main window, light theme](screenshots/redesign-light.png "Main window, light theme")
+
+##### Dark theme
+![Main window, dark theme](screenshots/redesign-dark.png "Main window, dark theme")
+
+##### Adding a host
+![A new card for adding a host](screenshots/redesign-add-host.png "Adding a host")
+
+##### Isolated window
+![A host in its own window](screenshots/redesign-isolated.png "Isolated window")
+
+What's new in the redesign
+--------------------------
+- **Host cards.** Each host has a card with rounded corners on a neutral background, instead of a tile filled with its status color.
+- **Status tag.** The card's header shows *Online*, *Offline*, *High latency*, *Unstable* or *Error*, with a dot in the status color. A host that is down gets a tinted card with a red border.
+- **Latency at a glance.** The last reply time is shown as a large number, with packet loss and the average beside it. A lost ping shows *Timeout*. The sent, received and lost counts are in a tooltip.
+- **Latency graph.** The last 30 pings are drawn as a small graph behind the ping output, with a tick for each lost ping. The graph fades out under the text, so the output stays readable.
+- **Summary bar.** A bar under the toolbar counts the hosts that are online, slow and offline, and shows the ping interval and timeout.
+- **New toolbar.** Outlined buttons for *Add host*, *Columns* (with the current count) and *Favorites*, a filled *Start all / Stop all* button, a light/dark theme toggle and the main menu.
+- **Host filter.** Type in *Filter hosts* to show only the hosts whose address or alias matches. Shown when the window is at least 900 px wide.
+- **Adding a host.** A new card shows an invitation, a hostname box and a separate *Ping* button. In small cards, the parts that don't fit are left out.
+- **Consistent controls.** The hostname box and its button look the same in every state: the button is filled when it would start a probe and outlined while the probe runs (*Stop*). The card's title bar icons match the toolbar.
+- **Isolated window.** A host opened in its own window is shown as one large card in the same style.
+- **New colors.** Updated light and dark themes and new default status colors. Status colors can still be changed in Options.
+
+A detailed list of the changes, in Slovak, is in [REDESIGN.md](REDESIGN.md).
+
+##### Known limitations
+- The new interface texts are in English only for now; they are not yet in the translation resources.
+- The custom text and statistics colors from Options are no longer used, since they were designed for color-filled tiles.
+
+##### Building
+1. Open `vmPing.sln` in Visual Studio 2022 with the *.NET desktop development* workload (.NET Framework 4.7.2).
+2. Select the **Release** configuration and choose **Build → Rebuild Solution**.
+3. The program is at `vmPing\bin\Release\vmPing.exe`.
+
+
+---
+
+Original README
+===============
 [![Donate to this project using PayPal](https://img.shields.io/badge/Donate-PayPal-green.svg?style=flat)](https://paypal.me/SmithRyn/15)
 [![Join the Discord chat](https://img.shields.io/discord/817276291262447697.svg?style=flat)](https://discord.gg/Guf66Zk6US)
 [![Total downloads](https://img.shields.io/github/downloads/r-smith/vmping/total)](https://github.com/R-Smith/vmPing/releases)
@@ -8,7 +59,7 @@ vmPing (Visual Multi Ping) is a graphical ping utility for monitoring many hosts
 
 Along with standard ICMP pings, vmPing can do TCP "port pings", which repeatedly connect to a port and show whether it's open. It also includes DNS lookups, a fast traceroute, alerts for status changes and high latency, and a basic flood tool for stress testing.
 
-**[Download the latest release](https://github.com/R-Smith/vmPing/releases/latest/download/vmPing.exe)**
+**[Download the latest release of the original vmPing](https://github.com/R-Smith/vmPing/releases/latest/download/vmPing.exe)**
 ##### (1.4.1, released November 17, 2026)
 
 ##### Notes
