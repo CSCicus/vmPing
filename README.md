@@ -7,13 +7,14 @@ vmPing – Redesign
 The redesign replaces the color-filled tiles with clean cards. Each host shows its status as a colored tag, its latency
 as a large number with a small graph, and the whole window has one consistent look in both the light and the dark theme.
 
-**[Download the redesigned vmPing](https://github.com/<vaše-meno>/vmPing/releases/latest/download/vmPing.exe)**
+**[Download the redesigned vmPing](https://github.com/CSCicus/vmPing/releases/latest/download/vmPing.exe)**
 ##### (Redesign 1, based on vmPing 1.4.1. [All releases](https://github.com/CSCicus/vmPing/releases))
 
 ##### Notes
 * No installer. Just download and run the .exe.
 * Requires .NET Framework 4.7.2 or later.
 * Not code signed, so Windows SmartScreen may warn on first start: choose *More info → Run anyway*.
+* Uses the same configuration file as the original vmPing (`%LocalAppData%\vmPing\vmPing.xml`).
 
 Screenshots
 -----------
